@@ -43,3 +43,29 @@ input:focus{border-color:#fff;box-shadow:0 0 0 4px #e2bd7044}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:600px){.hero{padding:26px 15px;background-attachment:scroll}.container{gap:15px}.panel{border-radius:20px}h1 strong{display:block}.eyebrow{font-size:15px}.button{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+
+/* Organiser dashboard */
+.organiser-area{width:min(100%,760px);display:grid;justify-items:center;gap:14px;margin-top:8px}
+.organiser-link{border:1px solid #fff7;background:#102f2b99;color:#ffe7ae;border-radius:999px;padding:9px 18px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.admin-panel{width:min(100%,760px);text-align:left;display:grid;gap:14px}
+.admin-panel h2{font-size:clamp(23px,4vw,32px);color:#fff1ce}
+.admin-copy{margin:0;color:#fff5e8;font-size:17px}
+.admin-panel input{font-family:Arial,sans-serif;font-size:16px;min-height:48px}
+.admin-form{display:grid;gap:9px}
+.admin-form label{color:#ffe7ae;font-size:17px}
+.admin-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.compact{padding:9px 16px;font-size:16px;white-space:nowrap}
+.admin-stats{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#ffe7ae;font-size:15px}
+.table-wrap{width:100%;overflow-x:auto;border:1px solid #fff4;border-radius:12px}
+.participant-table{width:100%;border-collapse:collapse;text-align:left;font-family:Arial,sans-serif;font-size:14px;min-width:560px}
+.participant-table th,.participant-table td{padding:11px 10px;border-bottom:1px solid #fff2;overflow-wrap:anywhere}
+.participant-table th{background:#ffffff14;color:#ffe7ae}
+.participant-table td{color:#fff8e9}
+.table-action{border:1px solid #e6bd69;background:#fff3d9;color:#7e251e;border-radius:999px;padding:7px 10px;font-size:13px}
+.reset-box{border:1px solid #ffd0a055;background:#4a241f55;border-radius:14px;padding:14px;display:grid;gap:9px}
+.reset-box strong{color:#ffe0a0;font-size:18px}
+.reset-box p{margin:0;color:#fff0df;font-size:15px;line-height:1.4}
+.reset-box .button{font-size:16px;padding:11px 16px}
+.success-message{color:#b9f2c8}
+@media(max-width:600px){.admin-heading{align-items:flex-start;flex-direction:column}.admin-panel{padding:17px}.admin-stats{font-size:13px}.organiser-area{width:100%}}
