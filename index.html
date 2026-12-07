@@ -49,9 +49,54 @@
         <p class="hint">Keep it a secret. Make their Christmas wonderful! ❤️</p>
         <button id="shareReminder" class="button secondary" type="button">Copy a secrecy reminder</button>
       </section>
+      <section class="organiser-area" aria-label="Organiser tools">
+        <button id="organiserToggle" class="organiser-link" type="button">Organiser access</button>
+        <form id="adminLoginForm" class="panel admin-panel hidden">
+          <h2>Santa's organiser desk</h2>
+          <p class="admin-copy">Sign in to add participants and email their private codes.</p>
+          <label class="sr-only" for="adminPassword">Organiser password</label>
+          <input id="adminPassword" type="password" placeholder="Organiser password" autocomplete="current-password" required>
+          <button class="button primary" type="submit" id="adminLoginBtn">Sign in</button>
+          <p id="adminLoginMsg" class="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <section id="adminDashboard" class="panel admin-panel hidden">
+          <div class="admin-heading">
+            <div>
+              <p class="welcome-label">Organiser dashboard</p>
+              <h2>Participant list</h2>
+            </div>
+            <button id="adminLogoutBtn" class="button secondary compact" type="button">Sign out</button>
+          </div>
+          <form id="addParticipantForm" class="admin-form">
+            <label for="participantName">Participant name</label>
+            <input id="participantName" type="text" maxlength="100" placeholder="Full name" required>
+            <label for="participantEmail">Email address</label>
+            <input id="participantEmail" type="email" maxlength="180" placeholder="name@example.com" required>
+            <button id="addParticipantBtn" class="button primary" type="submit">Add participant &amp; send code ✉️</button>
+            <p id="registerMsg" class="message" role="status" aria-live="polite"></p>
+          </form>
+          <div class="admin-stats">
+            <span id="participantCount">0 participants</span>
+            <span id="mailQuota">Email quota loading…</span>
+          </div>
+          <div class="table-wrap">
+            <table class="participant-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Code</th></tr></thead>
+              <tbody id="participantRows"><tr><td colspan="4">Loading participants…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="reset-box">
+            <strong>Previous draw data</strong>
+            <p>If you are moving from the old version that filled every recipient at once, reset those old assignments once before the new draw. This keeps names, emails and codes but clears old recipient/giver/timestamp values.</p>
+            <button id="resetDrawBtn" class="button secondary" type="button">Clear previous draw &amp; prepare new draw</button>
+            <p id="resetMsg" class="message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </section>
       <p class="footer-note">Made with ❤️ and a little Christmas magic</p>
     </section>
   </main>
-  <script src="script.js?v=20261207-4" defer></script>
+  <script src="script.js?v=20261207-5" defer></script>
 </body>
 </html>
