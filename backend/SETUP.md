@@ -8,14 +8,13 @@
 4. Confirm the first row has these exact headers: `Name | Answer | Assigned To | Giver | Timestamp`.
 5. Keep the old Apps Script project and deployment until the new version has passed testing.
 
-## 2. Create the new bound Apps Script project
+## 2. Update your existing Apps Script project
 
-1. Open the copied spreadsheet.
-2. Choose Extensions → Apps Script. This creates a script bound to that spreadsheet.
-3. Replace the editor contents with `backend/Code.gs`.
-4. Save the project.
+1. Open the existing project named **Secret Santa API New**.
+2. Replace the editor contents with the latest `backend/Code.gs` from this repository.
+3. Save the project.
 
-This project can be standalone or bound. Because your Apps Script project is named "Secret Santa API New", it may be standalone. The updated backend supports both. For a standalone project, configure the spreadsheet ID as described below.
+The project can be standalone or bound. The updated backend supports both. For a standalone project, configure the spreadsheet ID as described below.
 
 ## 3. Connect the Google Sheet (required for standalone projects)
 
