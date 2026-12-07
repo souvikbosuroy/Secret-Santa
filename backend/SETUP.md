@@ -15,26 +15,40 @@
 3. Replace the editor contents with `backend/Code.gs`.
 4. Save the project.
 
-Binding matters: the backend uses `SpreadsheetApp.getActiveSpreadsheet()` and must be attached to the copied participant spreadsheet.
+This project can be standalone or bound. Because your Apps Script project is named "Secret Santa API New", it may be standalone. The updated backend supports both. For a standalone project, configure the spreadsheet ID as described below.
 
-## 3. Deploy as a web app
+## 3. Connect the Google Sheet (required for standalone projects)
+
+1. Open the participant Google Sheet.
+2. Copy the ID from its URL: the long value between `/d/` and `/edit`.
+   Example URL: `https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit#gid=0`.
+3. In Apps Script, open **Project Settings** (gear icon).
+4. Under **Script properties**, click **Add script property**.
+5. Set property name to `SPREADSHEET_ID`.
+6. Set its value to the copied spreadsheet ID, then save.
+7. Ensure the Google account that owns/runs the Apps Script has Editor access to that spreadsheet.
+
+The backend now opens that exact spreadsheet using `SpreadsheetApp.openById()`. It no longer depends on an active spreadsheet being available.
+
+## 4. Deploy as a web app
 
 1. Select Deploy → New deployment.
 2. Choose type: Web app.
 3. Execute as: Me.
 4. Who has access: Anyone.
 5. Deploy, authorize the script, and copy the URL ending in `/exec`.
-6. The deployed `/exec` URL has now been configured in `script.js` on the `main` branch. Confirm it matches the Web app URL shown in your Apps Script deployment dialog before testing.
+6. The deployed `/exec` URL is already configured in `script.js` on the `main` branch. Confirm it matches the Web app URL shown in your Apps Script deployment dialog before testing.
+7. After any backend code change, choose Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy. Editing the editor alone does not update the live /exec deployment.
 
 The endpoint must be publicly reachable for a static GitHub Pages site to call it. Its GET route returns only an online status; it does not return participant details. POST actions validate codes and draw sessions.
 
-## 4. Code migration
+## 5. Code migration
 
 On the first successful login for a participant, the backend changes that participant's legacy plaintext code in column B to a keyed HMAC-SHA-256 value. The secret pepper is stored in Apps Script Script Properties. Make the spreadsheet backup first. Existing assignments in column C are not cleared or randomized again.
 
 Do not manually change column B after a participant has logged in unless you are deliberately resetting their credential and understand that the value must be a plaintext code for its first login.
 
-## 5. Safe test procedure
+## 6. Safe test procedure
 
 Use only the copied spreadsheet and disposable participant names/codes. Test:
 
@@ -51,7 +65,7 @@ Use only the copied spreadsheet and disposable participant names/codes. Test:
 
 Google Apps Script's ContentService may redirect responses. Test the POST call from the exact GitHub Pages origin and browser you will use on event day. If the browser reports a CORS or redirect error, do not work around it with `no-cors` (the response cannot then be read); use a backend/API host with explicit CORS support.
 
-## 6. Publish on GitHub Pages
+## 7. Publish on GitHub Pages
 
 1. Open the repository Settings → Pages.
 2. Choose Deploy from a branch.
