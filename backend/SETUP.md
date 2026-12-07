@@ -67,7 +67,7 @@ The backend:
 - emails the original code using MailApp;
 - adds the participant row only if email sending succeeds.
 
-The dashboard lists name, email, reveal status and a resend-code action. It does not show stored code hashes or recipient assignments. Resending creates a new code and invalidates the previous one. Google Apps Script daily email quotas apply; the dashboard displays the remaining recipient quota.
+The dashboard lists name, email, reveal status and code-delivery actions. For existing Sheet1 participants whose Email cell is blank, enter an address in that row and click Save & send code; the backend saves the address and emails a fresh code. For participants who already have an email, Resend code rotates the code and invalidates the previous one. The dashboard does not show stored code hashes or recipient assignments. Google Apps Script daily email quotas apply; the dashboard displays the remaining recipient quota.
 
 Registration is locked after the first draw has been initialized. Add everyone before anyone rolls.
 
