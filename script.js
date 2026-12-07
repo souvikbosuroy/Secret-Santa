@@ -1,133 +1,100 @@
-/*************************************************
- * CONFIG
- *************************************************/
-const API_URL =
-  "https://script.google.com/macros/s/AKfycbwd-HHZmIssn49E6oe3ALqU6GQwTZwBHAyXWR-Nz7E16GfdIrkiA8q2UccVp7wRtn8rdA/exec";
-
-/*************************************************
- * GLOBALS
- *************************************************/
-let users = [];
-let currentUser = null;
-
-/*************************************************
- * DOM
- *************************************************/
+/* Secret Santa frontend: secret codes and participant records stay on the server. */
+const API_URL = "PASTE_YOUR_NEW_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const loginForm = document.getElementById("loginForm");
 const secretInput = document.getElementById("secretAnswer");
 const unlockBtn = document.getElementById("unlockBtn");
-const rollBtn = document.getElementById("rollBtn");
+const toggleCode = document.getElementById("toggleCode");
 const loginMsg = document.getElementById("loginMsg");
+const welcome = document.getElementById("welcome");
 const greeting = document.getElementById("greeting");
-const gameDiv = document.getElementById("game");
-const resultDiv = document.getElementById("result");
-const assignedNameDiv = document.getElementById("assignedName");
+const rollBtn = document.getElementById("rollBtn");
+const gameMsg = document.getElementById("gameMsg");
+const result = document.getElementById("result");
+const assignedName = document.getElementById("assignedName");
+const shareReminder = document.getElementById("shareReminder");
+let sessionToken = null;
 
-/*************************************************
- * INIT
- *************************************************/
-unlockBtn.disabled = true;
-gameDiv.style.display = "none";
-resultDiv.style.display = "none";
-
-/*************************************************
- * LOAD USERS
- *************************************************/
-async function loadUsers() {
-  const res = await fetch(API_URL);
-  users = await res.json();
-  unlockBtn.disabled = false;
+function apiIsConfigured() {
+  return API_URL.startsWith("https://script.google.com/") && !API_URL.includes("PASTE_YOUR");
 }
-loadUsers();
 
-/*************************************************
- * LOGIN
- *************************************************/
-unlockBtn.onclick = () => {
-  const answer = secretInput.value.toLowerCase().trim();
-  const user = users.find(u => u.answer === answer);
-
-  if (!user) {
-    loginMsg.textContent = "❌ Wrong answer";
-    return;
-  }
-
-  currentUser = user;
-  greeting.textContent = `Hi, ${user.name} 👋`;
-  loginMsg.textContent = "";
-
-  if (user.assigned_to) {
-    showResult(user.assigned_to);
-    return;
-  }
-
-  gameDiv.style.display = "block";
-};
-
-function playSpinnerAnimation(finalName) {
-  const spinner = document.getElementById("spinner");
-  const spinnerInner = document.getElementById("spinnerInner");
-
-  // Build fake spinning list
-  const names = [
-    ...users.map(u => u.name),
-    finalName
-  ];
-
-  spinnerInner.innerHTML = "";
-
-  names.forEach(name => {
-    const div = document.createElement("div");
-    div.textContent = name;
-    spinnerInner.appendChild(div);
+async function apiRequest(payload) {
+  if (!apiIsConfigured()) throw new Error("The game is not configured yet. Add the Apps Script web app URL to script.js.");
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    redirect: "follow"
   });
-
-  spinner.style.display = "block";
-
-  const itemHeight = 50; // must match CSS
-  spinnerInner.style.setProperty(
-    "--spin-distance",
-    `-${(names.length - 1) * itemHeight}px`
-  );
-
-  spinnerInner.style.animation = "spin 2s ease-in-out forwards";
+  if (!response.ok) throw new Error("Could not reach Santa's workshop. Please try again.");
+  const data = await response.json();
+  if (!data || typeof data !== "object") throw new Error("Santa returned an unexpected response.");
+  return data;
 }
 
-
-/*************************************************
- * ASSIGN (GET-BASED, CORS-SAFE)
- *************************************************/
-rollBtn.onclick = async () => {
-  rollBtn.disabled = true;
-
-  const available = users
-    .filter(u => !u.assigned_to && u.name !== currentUser.name)
-    .map(u => u.name);
-
-  const chosen =
-    available[Math.floor(Math.random() * available.length)];
-
-  const url =
-    `${API_URL}?action=assign` +
-    `&giver=${encodeURIComponent(currentUser.name)}` +
-    `&receiver=${encodeURIComponent(chosen)}`;
-
-  const res = await fetch(url);
-  const data = await res.json();
-
-  if (!data.success) {
-    alert(data.error);
-    location.reload();
-    return;
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const code = secretInput.value.trim();
+  if (!code) return;
+  setBusy(unlockBtn, true, "Checking your code...");
+  loginMsg.textContent = "";
+  try {
+    const data = await apiRequest({ action: "login", code });
+    if (!data.success) throw new Error(data.error || "That code was not recognised.");
+    sessionToken = data.token;
+    greeting.textContent = data.name;
+    loginForm.classList.add("hidden");
+    welcome.classList.remove("hidden");
+    if (data.assigned_to) showResult(data.assigned_to);
+  } catch (error) {
+    loginMsg.textContent = error.message || "Something went wrong. Please try again.";
+  } finally {
+    setBusy(unlockBtn, false, "Unlock my surprise 🎁");
   }
+});
 
-  showResult(data.assigned_to);
-};
+toggleCode.addEventListener("click", () => {
+  const visible = secretInput.type === "text";
+  secretInput.type = visible ? "password" : "text";
+  toggleCode.setAttribute("aria-pressed", String(!visible));
+  toggleCode.setAttribute("aria-label", visible ? "Show secret code" : "Hide secret code");
+});
 
-/*************************************************
- * RESULT
- *************************************************/
+rollBtn.addEventListener("click", async () => {
+  if (!sessionToken) return;
+  gameMsg.textContent = "";
+  setBusy(rollBtn, true, "Finding your recipient...");
+  document.getElementById("dice").style.animation = "roll .55s linear infinite";
+  try {
+    const data = await apiRequest({ action: "assign", token: sessionToken });
+    if (!data.success) throw new Error(data.error || "Santa could not complete your draw.");
+    showResult(data.assigned_to);
+  } catch (error) {
+    gameMsg.textContent = error.message || "Please try again.";
+  } finally {
+    document.getElementById("dice").style.animation = "";
+    setBusy(rollBtn, false, "Roll for my Secret Santa ✨");
+  }
+});
+
 function showResult(name) {
-  gameDiv.style.display = "none";
-  resultDiv.style.display = "block";
-  assignedNameDiv.innerHTML = `🎁 You got <b>${name}</b>`;
+  assignedName.textContent = name;
+  welcome.classList.add("hidden");
+  result.classList.remove("hidden");
 }
+
+shareReminder.addEventListener("click", async () => {
+  const text = "I've discovered my Secret Santa recipient. Shhh... it's a secret! 🎁";
+  try {
+    await navigator.clipboard.writeText(text);
+    shareReminder.textContent = "Copied! 🎄";
+  } catch {
+    shareReminder.textContent = text;
+  }
+});
+
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  button.textContent = label;
+}
+unlockBtn.disabled = false;

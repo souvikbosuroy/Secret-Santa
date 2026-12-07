@@ -1,296 +1,46 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Oswald:wght@200..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Rubik+Gemstones&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Mountains+of+Christmas:wght@400;700&family=Oswald:wght@200..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Rubik+Gemstones&display=swap');
-
-
-* {
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: "Mountains of Christmas", serif;
-  font-weight: 400;
-  background: #f2f2f2;
-  text-align: center;
-}
-
-input, button {
-  padding: 14px 30px;
-  font-size: 16px;
-  margin-top: 10px;
-  background: #fff;
-  color: #f00;
-  border: 1px solid #f00;
-  font-weight: 600;
-  font-family: "Mountains of Christmas", serif;
-  border-radius: 30px;
-  box-shadow: 0 4px 40px 0 #00000049;
-}
-
-input:focus,
-input:focus-visible,
-input:focus-within,
-button:focus,
-button:focus-visible,
-button:focus-within {
-  outline: none;
-}
-
-h1,
-h2 {
-  margin: 0;
-  font-family: "Rubik Gemstones", system-ui;
-  font-weight: 500;
-  color: #f00;
-  text-shadow: 0 4px 0px #fff;
-}
-
-#result h2 {
-  font-size: 40px;
-  text-shadow: 0 4px 0px #fff;
-}
-
-button {
-  cursor: pointer;
-}
-
-#game, #result {
-  display: none;
-  margin-top: 10px;
-}
-
-#game p {
-  color: #fff;
-  font-weight: 600;
-  font-size: 20px;
-}
-
-#dice {
-  margin: 5px;
-}
-
-#greeting {
-  color: #fff;
-  font-weight: 600;
-  margin-top: 20px;
-}
-
-#assignedName {
-  color: #fff;
-  font-size: 30px;
-  font-weight: 600;
-  margin-top: 20px;
-  text-transform: uppercase;
-}
-
-#dice {
-  font-size: 30px;
-  margin: 10px;
-}
-
-#qr {
-  margin-top: 20px;
-}
-
-#loginMsg {
-  color: red;
-}
-
-.secure-blur {
-  filter: blur(25px);
-}
-
-.warning-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.85);
-  color: #fff;
-  z-index: 9999;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 18px;
-  padding: 20px;
-}
-
-.greeting {
-  font-size: 22px;
-  margin-bottom: 12px;
-  font-weight: 600;
-  opacity: 0;
-  animation: fadeIn 0.6s ease forwards;
-}
-
-@keyframes fadeIn {
-  to { opacity: 1; }
-}
-
-.name-spinner {
-  height: 50px;
-  overflow: hidden;
-  margin: 15px 0;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.spinner-inner {
-  display: flex;
-  flex-direction: column;
-  animation: spin 1.8s ease-in-out forwards;
-}
-
-.spinner-inner div {
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.container {
-  max-width: 1460px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.hero {
-  width: 100%;
-  height: 100vh;
-  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.3));
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  position: relative;
-}
-
-.hero .backgroundSantaMobile {
-  display: none;
-}
-
-.hero .container {
-  padding: 100px 40px;
-}
-
-.hero .container h1 {
-  font-size: 64px;
-  line-height: 1.3em;
-  color: #f00;
-  stroke: 1px solid #fff;
-  margin-bottom: 30px;
-}
-
-.hero .container #login {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.hero .container #login p {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  color: #fff;
-  font-family: "Mountains of Christmas", serif;
-  font-weight: 600;
-  font-size: 22px;
-  line-height: 1.5em;
-}
-
-.hero .container #login .unlockForm {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin-top: 30px;
-}
-
-.hero .backgroundSantaMobile {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-}
-
-.hero .backgroundSantaDesktop {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-}
-
-@keyframes spin {
-  from { transform: translateY(0); }
-  to { transform: translateY(var(--spin-distance)); }
-}
-
-
-@media(max-width: 767px) {
-  .hero {
-    height: 100vh !important;
-    background: linear-gradient(rgba(0,0,0,0.2),rgba(0,0,0,0.2)), url(./images/christmas.jpg);
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: right center;
-  }
-
-  .hero .container h1 {
-  font-size: 40px;
-  line-height: 1.1em;
-  color: #f00;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0;
-  margin-bottom: 20px;
-}
-
-#game p {
-  color: #fff;
-  font-weight: 600;
-  font-size: 20px;
-}
-
-#dice {
-  margin: 5px;
-}
-
-#greeting {
-  color: #fff;
-  font-weight: 600;
-  margin-top: 20px;
-}
-
-.hero .backgroundSantaMobile {
-  display: block;
-}
-
-.hero .container h1 svg {
-  margin-bottom: 15px;
-}
-
-.hero .container #login p {
-  gap: 10px;
-  line-height: 1.5em;
-  flex-direction: column;
-}
-
-.hero .container {
-  padding: 40px 20px;
-}
-
-}
+:root{--pine:#173f35;--pine2:#23594a;--cream:#fff8e9;--gold:#e6bd69;--red:#b52b2b;--ink:#20352d}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{font-family:"Mountains of Christmas",Georgia,serif;background:#183f50;color:var(--cream);text-align:center}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hero{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:36px 18px;background:linear-gradient(180deg,rgba(9,39,48,.56),rgba(11,46,44,.78)),url("./images/christmas.jpg") center/cover fixed}
+.backgroundSantaDesktop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.95}
+.snow{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff9 50%,transparent),radial-gradient(2px 2px at 90px 80px,#fff8 50%,transparent),radial-gradient(1px 1px at 160px 120px,#fff9 50%,transparent);background-size:190px 160px;animation:snow 16s linear infinite}
+@keyframes snow{to{background-position:0 320px}}
+.container{width:min(100%,690px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px}
+.eyebrow{font-size:18px;letter-spacing:.08em;color:#ffe7ae;text-transform:uppercase}
+h1,h2{font-family:"Rubik Gemstones",system-ui,sans-serif;font-weight:400;text-shadow:0 3px 0 #7e1717,0 5px 20px #0006;margin:0}
+h1{font-size:clamp(34px,7vw,62px);line-height:1.12;color:#f22}
+h1 strong{display:inline}
+.intro{max-width:540px;margin:0;color:#fff6e8;font-size:clamp(19px,3vw,24px);line-height:1.35;text-shadow:0 2px 8px #0007}
+.intro.small{font-size:19px}
+.panel{width:min(100%,470px);padding:clamp(20px,4vw,30px);border:1px solid #fff7;border-radius:24px;background:rgba(13,46,40,.78);box-shadow:0 18px 55px #001b1a66;backdrop-filter:blur(9px)}
+#loginForm{display:grid;gap:13px}
+.input-row{position:relative}
+input{width:100%;min-height:56px;padding:12px 52px 12px 20px;border-radius:999px;border:2px solid #e2bd70;background:#fffaf0;color:#183d34;font-size:20px;outline:none}
+input:focus{border-color:#fff;box-shadow:0 0 0 4px #e2bd7044}
+.icon-button{position:absolute;right:8px;top:7px;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#24483e;font-size:19px}
+.button{border:0;border-radius:999px;padding:14px 24px;font-size:21px;font-weight:700;transition:transform .18s,filter .18s;box-shadow:0 6px 18px #0003}
+.button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
+.primary{background:linear-gradient(135deg,#d63b32,#a71920);color:#fff8e9;border:1px solid #ffd8a0}
+.secondary{background:#fff3d9;color:#7e251e}
+.message{min-height:22px;margin:0;color:#ffd0c8;font-size:17px}
+.hidden{display:none!important}
+.welcome-label{margin:0 0 5px;color:#ffe0a0;font-size:21px}
+#welcome h2,.result h2{font-size:clamp(25px,5vw,36px);color:#fff1ce}
+#greeting{font-size:clamp(30px,6vw,46px);color:#fff}
+#game{margin-top:15px;display:grid;gap:12px;justify-items:center}
+#dice{font-size:68px;filter:drop-shadow(0 8px 12px #0005);animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(8deg)}}
+@keyframes roll{to{transform:rotate(360deg)}}
+.result{display:grid;justify-items:center;gap:12px}
+.gift{font-size:64px;animation:pop .6s ease both}
+@keyframes pop{from{transform:scale(.4) rotate(-20deg);opacity:0}to{transform:scale(1);opacity:1}}
+#assignedName{font-size:clamp(32px,7vw,48px);font-weight:700;color:#ffe0a0;text-transform:uppercase;overflow-wrap:anywhere}
+.hint{margin:0;font-size:19px;color:#fff5e8}
+.footer-note{margin:6px 0 0;color:#fff9;font-size:16px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){.hero{padding:26px 15px;background-attachment:scroll}.backgroundSantaDesktop{display:none}.container{gap:15px}.panel{border-radius:20px}h1 strong{display:block}.eyebrow{font-size:15px}.button{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
