@@ -33,8 +33,13 @@ function doPost(e) {
     if (payload.action === "assign") return assign_(payload);
     return json_({ success: false, error: "Unknown action." });
   } catch (error) {
-    console.error(error);
-    return json_({ success: false, error: "Santa's workshop had a problem. Please try again." });
+    console.error("Secret Santa API error:", error && error.stack ? error.stack : error);
+    const message = error && error.message ? String(error.message) : "";
+    // Return actionable setup messages without exposing stack traces.
+    if (message.indexOf("SETUP:") === 0) {
+      return json_({ success: false, error: message.replace("SETUP:", "").trim() });
+    }
+    return json_({ success: false, error: "Backend error. Open Apps Script → Executions and inspect the latest failed doPost run. Reference: " + message.slice(0, 180) });
   }
 }
 
@@ -222,10 +227,29 @@ function shuffle_(items) {
 }
 
 function getSheet_() {
-  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  if (!spreadsheet) throw new Error("Bind this Apps Script project to the participant spreadsheet.");
+  // Standalone Apps Script projects have no active spreadsheet.
+  // Set SPREADSHEET_ID in Project Settings → Script properties.
+  const configuredId = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  let spreadsheet = null;
+
+  if (configuredId) {
+    try {
+      spreadsheet = SpreadsheetApp.openById(configuredId.trim());
+    } catch (error) {
+      throw new Error("SETUP: SPREADSHEET_ID is invalid or this script account cannot access that spreadsheet. Check the ID and sharing permissions.");
+    }
+  } else {
+    spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  }
+
+  if (!spreadsheet) {
+    throw new Error("SETUP: The script is not linked to a spreadsheet. Add SPREADSHEET_ID under Apps Script → Project Settings → Script properties, using the ID from your Google Sheet URL.");
+  }
+
   const sheet = spreadsheet.getSheetByName(SHEET_NAME);
-  if (!sheet) throw new Error("Missing sheet: " + SHEET_NAME);
+  if (!sheet) {
+    throw new Error("SETUP: Could not find a tab named '" + SHEET_NAME + "'. Rename the participant tab to Sheet1 or update SHEET_NAME in Code.gs.");
+  }
   return sheet;
 }
 
@@ -234,7 +258,7 @@ function validateHeaders_(headers) {
   const indexes = {};
   required.forEach(label => {
     indexes[label] = headers.indexOf(label);
-    if (indexes[label] < 0) throw new Error("Sheet1 must contain column header: " + label);
+    if (indexes[label] < 0) throw new Error("SETUP: Sheet1 is missing the column header '" + label + "'. Required headers: Name, Answer, Assigned To, Giver, Timestamp.");
   });
   return {
     name: indexes.name,
