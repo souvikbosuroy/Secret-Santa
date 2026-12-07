@@ -167,19 +167,38 @@ async function loadParticipants() {
   body.replaceChildren();
   data.participants.forEach((person) => {
     const tr = document.createElement("tr");
-    [person.name, person.email, person.status].forEach((value) => {
-      const td = document.createElement("td");
-      td.textContent = value || "—";
-      tr.appendChild(td);
-    });
+    const nameCell = document.createElement("td");
+    nameCell.textContent = person.name || "—";
+    tr.appendChild(nameCell);
+
+    const emailCell = document.createElement("td");
+    let emailInput = null;
+    if (person.email) {
+      emailCell.textContent = person.email;
+    } else {
+      emailInput = document.createElement("input");
+      emailInput.type = "email";
+      emailInput.placeholder = "Add email address";
+      emailInput.className = "table-email-input";
+      emailInput.setAttribute("aria-label", "Email for " + person.name);
+      emailCell.appendChild(emailInput);
+    }
+    tr.appendChild(emailCell);
+
+    const statusCell = document.createElement("td");
+    statusCell.textContent = person.status || "Waiting";
+    tr.appendChild(statusCell);
+
     const actionCell = document.createElement("td");
-    const resend = document.createElement("button");
-    resend.type = "button";
-    resend.className = "table-action";
-    resend.textContent = "Resend code";
-    resend.dataset.email = person.email;
-    resend.addEventListener("click", () => resendCode(person.email, resend));
-    actionCell.appendChild(resend);
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = "table-action";
+    action.textContent = person.email ? "Resend code" : "Save & send code";
+    action.addEventListener("click", () => {
+      if (person.email) resendCode(person.email, action);
+      else inviteExisting(person.name, emailInput.value, action);
+    });
+    actionCell.appendChild(action);
     tr.appendChild(actionCell);
     body.appendChild(tr);
   });
@@ -193,6 +212,27 @@ async function loadParticipants() {
   }
   $("participantCount").textContent = data.participants.length + (data.participants.length === 1 ? " participant" : " participants");
   $("mailQuota").textContent = "Email quota remaining today: " + data.remainingMailQuota;
+}
+
+async function inviteExisting(name, email, button) {
+  if (!email || !email.trim()) {
+    $("registerMsg").textContent = "Enter an email address for " + name + ".";
+    return;
+  }
+  if (!confirm("Save this email and send a new secret code to " + email + "? The participant's previous code will stop working.")) return;
+  setBusy(button, true, "Sending...");
+  try {
+    const data = await apiRequest({ action: "inviteExisting", adminToken, name, email: email.trim() });
+    if (!data.success) throw new Error(data.error || "Could not send participant invite.");
+    $("registerMsg").textContent = data.message;
+    $("registerMsg").classList.add("success-message");
+    await loadParticipants();
+  } catch (error) {
+    $("registerMsg").textContent = error.message || "Could not send participant invite.";
+    $("registerMsg").classList.remove("success-message");
+  } finally {
+    setBusy(button, false, "Save & send code");
+  }
 }
 
 async function resendCode(email, button) {
