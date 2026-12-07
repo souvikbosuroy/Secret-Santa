@@ -1,5 +1,5 @@
 /* Secret Santa frontend: secret codes and participant records stay on the server. */
-const API_URL = "https://script.google.com/macros/s/AKfycbz7GojC00JCXieml1YFPOsI3oN7fkBlKfNHT9oL3AkG7A5Kaz0EzZBRekTQmaIQBdwPGg/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzbrsJvoDKKd3E5ZX5dNQgr18cKCtZsRtGdkEJxaIEG5ipuWmoJ40EI_4Wv-aBilJh9xA/exec";
 const loginForm = document.getElementById("loginForm");
 const secretInput = document.getElementById("secretAnswer");
 const unlockBtn = document.getElementById("unlockBtn");
