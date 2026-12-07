@@ -35,6 +35,7 @@ function doPost(e) {
       case "adminList": return adminList_(payload);
       case "register": return register_(payload);
       case "resendCode": return resendCode_(payload);
+      case "inviteExisting": return inviteExisting_(payload);
       case "resetDraw": return resetDraw_(payload);
       default: return json_({ success: false, error: "Unknown action." });
     }
@@ -242,6 +243,47 @@ function resendCode_(payload) {
       return json_({ success: true, message: "A new secret code has been emailed." });
     }
     return json_({ success: false, error: "Participant email not found." });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function inviteExisting_(payload) {
+  if (!validAdmin_(payload.adminToken)) return json_({ success: false, error: "Organiser session expired. Sign in again." });
+  const name = String(payload.name || "").trim();
+  const email = String(payload.email || "").trim().toLowerCase();
+  if (!name) return json_({ success: false, error: "Participant name is required." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 180) {
+    return json_({ success: false, error: "Enter a valid email address." });
+  }
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json_({ success: false, error: "The organiser panel is busy. Try again." });
+  try {
+    const sheet = getSheet_();
+    const col = ensureHeaders_(sheet);
+    const values = sheet.getDataRange().getValues();
+    let targetRow = -1;
+    for (let i = 1; i < values.length; i++) {
+      const rowName = String(values[i][col.name] || "").trim();
+      const rowEmail = String(values[i][col.email] || "").trim().toLowerCase();
+      if (rowEmail && rowEmail === email && rowName.toLowerCase() !== name.toLowerCase()) {
+        return json_({ success: false, error: "This email address is already used by another participant." });
+      }
+      if (rowName.toLowerCase() === name.toLowerCase()) targetRow = i + 1;
+    }
+    if (targetRow < 0) return json_({ success: false, error: "Existing participant not found. Use Add participant instead." });
+    if (MailApp.getRemainingDailyQuota() < 1) return json_({ success: false, error: "Google Apps Script has no email quota remaining today." });
+
+    const code = "SANTA-" + Utilities.getUuid().replace(/-/g, "").slice(0, 12).toUpperCase();
+    try {
+      sendCodeEmail_(name, email, code);
+    } catch (mailError) {
+      console.error("Existing participant invite failed: " + mailError);
+      return json_({ success: false, error: "Email could not be sent. Existing participant data was not changed." });
+    }
+    sheet.getRange(targetRow, col.email + 1).setValue(email);
+    sheet.getRange(targetRow, col.answer + 1).setValue(hashCode_(code));
+    return json_({ success: true, message: "Email saved and a new secret code has been sent." });
   } finally {
     lock.releaseLock();
   }
