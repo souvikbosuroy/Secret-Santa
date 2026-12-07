@@ -69,3 +69,5 @@ input:focus{border-color:#fff;box-shadow:0 0 0 4px #e2bd7044}
 .reset-box .button{font-size:16px;padding:11px 16px}
 .success-message{color:#b9f2c8}
 @media(max-width:600px){.admin-heading{align-items:flex-start;flex-direction:column}.admin-panel{padding:17px}.admin-stats{font-size:13px}.organiser-area{width:100%}}
+
+.table-email-input{width:190px;min-height:36px;padding:7px 10px;font-size:13px;border:1px solid #e2bd70;border-radius:8px;background:#fffaf0;color:#183d34}
