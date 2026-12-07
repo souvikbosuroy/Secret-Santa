@@ -35,6 +35,7 @@ function doPost(e) {
       case "adminList": return adminList_(payload);
       case "register": return register_(payload);
       case "resendCode": return resendCode_(payload);
+      case "resetDraw": return resetDraw_(payload);
       default: return json_({ success: false, error: "Unknown action." });
     }
   } catch (error) {
@@ -240,6 +241,32 @@ function resendCode_(payload) {
       return json_({ success: true, message: "A new secret code has been emailed." });
     }
     return json_({ success: false, error: "Participant email not found." });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function resetDraw_(payload) {
+  if (!validAdmin_(payload.adminToken)) return json_({ success: false, error: "Organiser session expired. Sign in again." });
+  if (String(payload.confirm || "") !== "RESET_ALL_ASSIGNMENTS") {
+    return json_({ success: false, error: "Explicit reset confirmation is required." });
+  }
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json_({ success: false, error: "The organiser panel is busy. Try again." });
+  try {
+    const sheet = getSheet_();
+    const col = ensureHeaders_(sheet);
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      sheet.getRange(2, col.assigned + 1, lastRow - 1, 1).clearContent();
+      sheet.getRange(2, col.giver + 1, lastRow - 1, 1).clearContent();
+      sheet.getRange(2, col.timestamp + 1, lastRow - 1, 1).clearContent();
+    }
+    const privateSheet = getPrivateSheet_();
+    if (privateSheet.getLastRow() > 1) {
+      privateSheet.getRange(2, 1, privateSheet.getLastRow() - 1, 4).clearContent();
+    }
+    return json_({ success: true, message: "Previous assignments cleared. The next participant to roll will initialise one private draw." });
   } finally {
     lock.releaseLock();
   }
