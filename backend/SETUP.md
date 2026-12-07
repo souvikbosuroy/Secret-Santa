@@ -24,8 +24,7 @@ Binding matters: the backend uses `SpreadsheetApp.getActiveSpreadsheet()` and mu
 3. Execute as: Me.
 4. Who has access: Anyone.
 5. Deploy, authorize the script, and copy the URL ending in `/exec`.
-6. In `script.js`, replace `PASTE_YOUR_NEW_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE` with the new URL.
-7. Commit the configured `script.js` to the upgrade branch before publishing.
+6. The deployed `/exec` URL has now been configured in `script.js` on the `main` branch. Confirm it matches the Web app URL shown in your Apps Script deployment dialog before testing.
 
 The endpoint must be publicly reachable for a static GitHub Pages site to call it. Its GET route returns only an online status; it does not return participant details. POST actions validate codes and draw sessions.
 
