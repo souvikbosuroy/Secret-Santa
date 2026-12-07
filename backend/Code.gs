@@ -232,12 +232,13 @@ function resendCode_(payload) {
       if (MailApp.getRemainingDailyQuota() < 1) return json_({ success: false, error: "Google Apps Script has no email quota remaining today." });
       const name = String(values[i][col.name] || "").trim();
       const code = "SANTA-" + Utilities.getUuid().replace(/-/g, "").slice(0, 12).toUpperCase();
-      sheet.getRange(i + 1, col.answer + 1).setValue(hashCode_(code));
       try {
         sendCodeEmail_(name, email, code);
       } catch (mailError) {
-        return json_({ success: false, error: "Email could not be sent. The code was rotated; use Resend after checking MailApp permissions." });
+        console.error("Code resend email failed: " + mailError);
+        return json_({ success: false, error: "Email could not be sent. The existing code is still valid; check MailApp permissions and try again." });
       }
+      sheet.getRange(i + 1, col.answer + 1).setValue(hashCode_(code));
       return json_({ success: true, message: "A new secret code has been emailed." });
     }
     return json_({ success: false, error: "Participant email not found." });
@@ -453,6 +454,19 @@ function shuffle_(items) {
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
+}
+
+
+/**
+ * Run this once manually from the Apps Script editor as the script owner.
+ * It prompts for Google authorisation required for spreadsheet access and email.
+ */
+function authorizeSecretSantaServices() {
+  const spreadsheet = getSpreadsheet_();
+  const quota = MailApp.getRemainingDailyQuota();
+  Logger.log("Connected spreadsheet: " + spreadsheet.getName());
+  Logger.log("Remaining email recipients today: " + quota);
+  return "Authorisation check complete.";
 }
 
 function json_(data) {
